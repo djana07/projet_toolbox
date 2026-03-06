@@ -1,0 +1,44 @@
+name: CI Toolbox Project
+
+on:
+  push:
+    branches: [ main, dev ]
+  pull_request:
+    branches: [ main, dev ]
+
+jobs:
+  lint-test-gitleaks:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      API_URL: ${{ secrets.API_URL }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: 3.11
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Sync dependencies (API)
+        working-directory: ./app_api
+        run: uv sync --production
+
+      - name: Sync dependencies (Front)
+        working-directory: ./app_front
+        run: uv sync --production
+
+      - name: Run linter (Ruff)
+        run: uv run ruff check .
+
+      - name: Run tests (pytest)
+        run: uv run pytest tests
+
+      - name: Scan for secrets (Gitleaks)
+        uses: zricethezav/gitleaks-action@v2
+        with:
+          args: "--redact"

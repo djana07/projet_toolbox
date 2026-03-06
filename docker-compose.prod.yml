@@ -1,0 +1,14 @@
+services:
+  api:
+    image: <dockerhub_user>/app-api:latest
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+
+  front:
+    image: <dockerhub_user>/app-front:latest
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: http://api:8000

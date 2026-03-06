@@ -1,0 +1,40 @@
+name: CD Toolbox Project
+
+on:
+  workflow_run:
+    workflows: ["CI Toolbox Project"]
+    types:
+      - completed
+    branches:
+      - main
+
+jobs:
+  build-push-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Login to DockerHub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app_api
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/app-api:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/app-api:${{ github.sha }}
+
+      - name: Build and push Front image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app_front
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/app-front:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/app-front:${{ github.sha }}

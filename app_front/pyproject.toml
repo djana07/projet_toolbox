@@ -1,0 +1,10 @@
+[project]
+name = "app_front"
+version = "0.1.0"
+description = "Streamlit frontend for Toolbox Project"
+authors = [{ name="djana", email="djanamali974@hotmail.com" }]
+dependencies = ["streamlit", "requests", "pandas"]
+
+[build-system]
+requires = ["uv>=0.9.0", "uv.build_backend"]
+build-backend = "uv.build_backend"
